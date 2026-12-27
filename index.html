@@ -4758,7 +4758,9 @@
   pick.add(new Option("🌐", ""));
   Object.entries(langs).forEach(([code, name]) => pick.add(new Option(name, code)));
   // Không dịch tin nhắn, tên người dùng và biểu tượng
-  const keep = () => document.querySelectorAll(".chat-skin-body, #my-display-name, #echo-log, i.fa-solid, i.fa-regular").forEach((e) => e.setAttribute("translate", "no"));
+  const keep = () => document.querySelectorAll('#home-clock-widget, #home-clock, #home-date, [id*="clock"], time, .chat-skin-body, #my-display-name, #echo-log, i.fa-solid, i.fa-regular').forEach((e) => { if (!e.classList.contains("notranslate")) { e.classList.add("notranslate"); e.setAttribute("translate", "no"); } });
+  let waiting = false;
+  const later = () => { if (waiting) return; waiting = true; setTimeout(() => { waiting = false; keep(); }, 300); };
   const cookie = (v) => { document.cookie = "googtrans=" + v + ";path=/" + (v ? "" : ";max-age=0"); };
   pick.onchange = () => {
     if (!pick.value) return;
@@ -4769,7 +4771,7 @@
   if (now === "vi") return cookie("");
   cookie("/vi/" + now);
   keep();
-  new MutationObserver(keep).observe(document.body, { childList: true, subtree: true });
+  new MutationObserver(later).observe(document.body, { childList: true, subtree: true });
   window.gtReady = () => new google.translate.TranslateElement({ pageLanguage: "vi", autoDisplay: false }, "gt-box");
   const s = document.createElement("script");
   s.src = "https://translate.google.com/translate_a/element.js?cb=gtReady";
