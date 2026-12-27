@@ -4746,5 +4746,36 @@
   };
 })();
 </script>
+<select id="lang-pick" translate="no" aria-label="Ngôn ngữ" class="notranslate" style="position:fixed;left:10px;bottom:10px;z-index:250;width:52px;padding:6px 2px;border-radius:10px;background:rgb(var(--card));color:#fff;border:1px solid rgb(var(--brand));font-size:12px"></select>
+<div id="gt-box" hidden></div>
+<style>.goog-te-banner-frame, iframe.skiptranslate { display: none !important; } body { top: 0 !important; }</style>
+<script>
+(() => {
+  const langs = { vi: "Tiếng Việt", en: "English", "zh-CN": "简体中文", "zh-TW": "繁體中文", ja: "日本語", ko: "한국어", th: "ไทย", id: "Indonesia", ms: "Melayu", tl: "Filipino", km: "ខ្មែរ", lo: "ລາວ", my: "မြန်မာ", hi: "हिन्दी", bn: "বাংলা", ur: "اردو", fa: "فارسی", ar: "العربية", iw: "עברית", tr: "Türkçe", ru: "Русский", uk: "Українська", pl: "Polski", de: "Deutsch", fr: "Français", es: "Español", pt: "Português", it: "Italiano", nl: "Nederlands", sv: "Svenska", no: "Norsk", da: "Dansk", fi: "Suomi", cs: "Čeština", el: "Ελληνικά", ro: "Română", hu: "Magyar", sw: "Kiswahili", am: "አማርኛ", af: "Afrikaans" };
+  const pick = document.getElementById("lang-pick");
+  let now = "vi";
+  try { now = localStorage.getItem("ui_lang") || "vi"; } catch {}
+  pick.add(new Option("🌐", ""));
+  Object.entries(langs).forEach(([code, name]) => pick.add(new Option(name, code)));
+  // Không dịch tin nhắn, tên người dùng và biểu tượng
+  const keep = () => document.querySelectorAll(".chat-skin-body, #my-display-name, #echo-log, i.fa-solid, i.fa-regular").forEach((e) => e.setAttribute("translate", "no"));
+  const cookie = (v) => { document.cookie = "googtrans=" + v + ";path=/" + (v ? "" : ";max-age=0"); };
+  pick.onchange = () => {
+    if (!pick.value) return;
+    try { localStorage.setItem("ui_lang", pick.value); } catch {}
+    cookie(pick.value === "vi" ? "" : "/vi/" + pick.value);
+    location.reload();
+  };
+  if (now === "vi") return cookie("");
+  cookie("/vi/" + now);
+  keep();
+  new MutationObserver(keep).observe(document.body, { childList: true, subtree: true });
+  window.gtReady = () => new google.translate.TranslateElement({ pageLanguage: "vi", autoDisplay: false }, "gt-box");
+  const s = document.createElement("script");
+  s.src = "https://translate.google.com/translate_a/element.js?cb=gtReady";
+  s.onerror = () => toast("Không tải được Google Dịch.", "err");
+  document.body.appendChild(s);
+})();
+</script>
 </body>
 </html>
